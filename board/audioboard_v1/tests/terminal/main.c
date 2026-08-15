@@ -97,7 +97,7 @@ static void processCommand(struct Interface *serial, struct Codec *codec,
 
   if (*position != '\0')
   {
-    count = (size_t)strtol(position, 0, 0);
+    count = (size_t)strtol(position, NULL, 0);
   }
 
   if (address == UINT16_MAX)

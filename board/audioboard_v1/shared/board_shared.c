@@ -8,7 +8,6 @@
 #include "slave.h"
 #include <dpm/audio/tlv320aic3x.h>
 #include <dpm/button.h>
-#include <halm/core/cortex/systick.h>
 #include <halm/generic/timer_factory.h>
 #include <halm/generic/work_queue.h>
 #include <halm/platform/lpc/adc.h>
@@ -36,12 +35,23 @@
 #define PRI_TIMER_SYS 1
 
 #define PRI_ADC       0
+#define PRI_BUTTON    0
 #define PRI_WAKEUP    0
+/*----------------------------------------------------------------------------*/
+uint32_t boardConvertVoltage(uint16_t raw)
+{
+  /* R1 = 20 kOhm, R2 = 10 kOhm, Vref = 3300 mV */
+  static const uint32_t r1Value = 20;
+  static const uint32_t r2Value = 10;
+  static const uint32_t refVoltage = 3300;
+
+  return ((raw * refVoltage * (r1Value + r2Value)) / r2Value) >> 16;
+}
 /*----------------------------------------------------------------------------*/
 void boardResetClock(void)
 {
   static const struct GenericClockConfig mainClockConfigInt = {
-      .divisor = 3,
+      .divisor = 1,
       .source = CLOCK_INTERNAL
   };
 
@@ -141,12 +151,13 @@ struct Timer *boardMakeAdcTimer(void)
   return timer;
 }
 /*----------------------------------------------------------------------------*/
-struct Timer *boardMakeCodecTimer(void)
+struct Timer *boardMakeBaseTimer(void)
 {
   static const struct GpTimerConfig timerConfig = {
       .frequency = 1000,
-      .priority = PRI_I2C,
-      .channel = GPTIMER_CT16B1
+      .priority = PRI_TIMER_SYS,
+      .channel = GPTIMER_CT16B0,
+      .freerun = true
   };
 
   struct Timer * const timer = init(GpTimer, &timerConfig);
@@ -157,9 +168,9 @@ struct Timer *boardMakeCodecTimer(void)
 struct Timer *boardMakeLoadTimer(void)
 {
   static const struct GpTimerConfig timerConfig = {
-      .frequency = 1000000,
+      .frequency = 1000,
       .priority = PRI_TIMER_DBG,
-      .channel = GPTIMER_CT32B1
+      .channel = GPTIMER_CT16B1
   };
 
   struct Timer * const timer = init(GpTimer, &timerConfig);
@@ -343,24 +354,28 @@ struct ButtonPackage boardSetupButtonPackage(struct TimerFactory *factory)
       /* MIC */
       {
           .pin = BOARD_BUTTON_MIC_PIN,
+          .priority = PRI_BUTTON,
           .event = INPUT_FALLING,
           .pull = PIN_PULLUP
       },
       /* SPK */
       {
           .pin = BOARD_BUTTON_SPK_PIN,
+          .priority = PRI_BUTTON,
           .event = INPUT_FALLING,
           .pull = PIN_PULLUP
       },
       /* VOL- */
       {
           .pin = BOARD_BUTTON_VOL_M_PIN,
+          .priority = PRI_BUTTON,
           .event = INPUT_FALLING,
           .pull = PIN_PULLUP
       },
       /* VOL+ */
       {
           .pin = BOARD_BUTTON_VOL_P_PIN,
+          .priority = PRI_BUTTON,
           .event = INPUT_FALLING,
           .pull = PIN_PULLUP
       }
@@ -387,8 +402,8 @@ struct ButtonPackage boardSetupButtonPackage(struct TimerFactory *factory)
         .interrupt = package.events[i],
         .timer = package.timers[i],
         .pin = buttonIntConfigs[i].pin,
-        .delay = 2,
-        .level = false
+        .delay = 20, /* Milliseconds */
+        .level = false /* Active low */
     };
     package.buttons[i] = init(Button, &buttonConfig);
     assert(package.buttons[i] != NULL);
@@ -402,20 +417,20 @@ struct ChronoPackage boardSetupChronoPackage(void)
   struct ChronoPackage package;
 
   package.load = boardMakeLoadTimer();
+  package.base = boardMakeBaseTimer();
 
-  package.base = init(SysTick, &(struct SysTickConfig){PRI_TIMER_SYS});
-  assert(package.base != NULL);
-  timerSetOverflow(package.base, timerGetFrequency(package.base) / 200);
-
-  package.factory = init(TimerFactory,
+  package.factory = init(TicklessFactory,
       &(struct TimerFactoryConfig){package.base});
   assert(package.factory != NULL);
+
+  package.audio = timerFactoryCreate(package.factory);
+  assert(package.audio != NULL);
 
   return package;
 }
 /*----------------------------------------------------------------------------*/
-struct CodecPackage boardSetupCodecPackage(struct WorkQueue *wq, bool active,
-    bool pll)
+struct CodecPackage boardSetupCodecPackage(struct WorkQueue *wq,
+    struct Timer *timer, bool active, bool pll)
 {
   struct CodecPackage package;
 
@@ -425,7 +440,7 @@ struct CodecPackage boardSetupCodecPackage(struct WorkQueue *wq, bool active,
   if (active)
   {
     package.i2c = boardMakeI2CMaster();
-    package.timer = boardMakeCodecTimer();
+    package.timer = timer;
     package.codec = boardMakeCodec(wq, package.i2c, package.timer,
         pll ? 0 : 256);
   }
@@ -442,14 +457,9 @@ struct CodecPackage boardSetupCodecPackage(struct WorkQueue *wq, bool active,
   return package;
 }
 /*----------------------------------------------------------------------------*/
-struct ControlPackage boardSetupControlPackage(struct TimerFactory *factory)
+struct ControlPackage boardSetupControlPackage(void)
 {
   struct ControlPackage package;
-
-  package.csR = pinStub();
-  package.csW = pinStub();
-  package.spi = NULL;
-  package.timer = NULL;
 
   package.enR = pinInit(BOARD_SPI_EN1_PIN);
   pinOutput(package.enR, true);
@@ -461,7 +471,5 @@ struct ControlPackage boardSetupControlPackage(struct TimerFactory *factory)
   pinOutput(package.csW, true);
 
   package.spi = boardMakeSpi();
-  package.timer = timerFactoryCreate(factory);
-
   return package;
 }

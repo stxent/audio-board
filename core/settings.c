@@ -6,10 +6,11 @@
 
 #include "settings.h"
 #include <halm/generic/flash.h>
-#include <xcore/crc/crc8_dallas.h>
+#include <xcore/crc/crc8_maxim.h>
 #include <xcore/interface.h>
 #include <string.h>
 /*----------------------------------------------------------------------------*/
+#define CRC8_INITIAL 0x00
 #define MAGIC_NUMBER 0x61
 #define PAGE_SIZE    256
 /*----------------------------------------------------------------------------*/
@@ -25,7 +26,8 @@ bool loadSettings(struct Interface *memory, uint32_t address,
   if (buffer[0] != MAGIC_NUMBER)
     return false;
 
-  const uint8_t checksum = crc8DallasUpdate(0, buffer, sizeof(buffer) - 1);
+  const uint8_t checksum = crc8MaximUpdate(CRC8_INITIAL,
+      buffer, sizeof(buffer) - 1);
 
   if (buffer[sizeof(buffer) - 1] == checksum)
   {
@@ -44,8 +46,8 @@ void saveSettings(struct Interface *memory, uint32_t address,
   memset(buffer, 0xFF, sizeof(buffer));
   memcpy(buffer, settings, sizeof(struct Settings));
   buffer[0] = MAGIC_NUMBER;
-  buffer[sizeof(struct Settings) - 1] =
-      crc8DallasUpdate(0, buffer, sizeof(struct Settings) - 1);
+  buffer[sizeof(struct Settings) - 1] = crc8MaximUpdate(CRC8_INITIAL,
+      buffer, sizeof(struct Settings) - 1);
 
   if (ifSetParam(memory, IF_FLASH_ERASE_SECTOR, &address) != E_OK)
     return;

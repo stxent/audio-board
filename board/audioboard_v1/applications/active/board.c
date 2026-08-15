@@ -49,8 +49,7 @@ void appBoardInit(struct Board *board)
   board->ampPackage = boardSetupAmpPackage();
   board->adcPackage = boardSetupAdcPackage();
   board->buttonPackage = boardSetupButtonPackage(board->chronoPackage.factory);
-  board->controlPackage = boardSetupControlPackage(
-      board->chronoPackage.factory);
+  board->controlPackage = boardSetupControlPackage();
 
   /* Initialize Deep-Sleep wake-up logic */
   board->system.wakeup = boardMakeWakeupInt();

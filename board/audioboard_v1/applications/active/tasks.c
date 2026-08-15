@@ -48,7 +48,6 @@ static void writeLedState(struct Board *, uint8_t);
 static void onBusError(void *);
 static void onBusIdle(void *);
 static void onControlUpdateEvent(void *);
-static void onConversionCompleted(void *);
 static void onMicPressed(void *);
 static void onSlaveUpdateEvent(void *);
 static void onSpkPressed(void *);
@@ -272,6 +271,23 @@ static void onBusIdle(void *argument)
 static void onControlUpdateEvent(void *argument)
 {
   struct Board * const board = argument;
+  uint16_t sample;
+
+  ifRead(board->adcPackage.adc, &sample, sizeof(sample));
+
+  const uint32_t voltage = boardConvertVoltage(sample);
+  const bool powered = voltage >= VOLTAGE_THRESHOLD;
+
+  if (board->system.powered != powered)
+  {
+    board->system.powered = powered;
+
+    if (board->system.slave != NULL && !board->event.slave)
+    {
+      if (wqAdd(WQ_DEFAULT, slaveUpdateTask, board) == E_OK)
+        board->event.slave = true;
+    }
+  }
 
   if (board->codecPackage.codec != NULL)
   {
@@ -316,35 +332,6 @@ static void onControlUpdateEvent(void *argument)
 
   if (board->system.watchdog != NULL)
     watchdogReload(board->system.watchdog);
-}
-/*----------------------------------------------------------------------------*/
-static void onConversionCompleted(void *argument)
-{
-  /* R1 = 20 kOhm, R2 = 10 kOhm, Vref = 3300 mV */
-  static const uint32_t r1Value = 20;
-  static const uint32_t r2Value = 10;
-  static const uint32_t refVoltage = 3300;
-
-  struct Board * const board = argument;
-  uint16_t sample;
-  uint32_t voltage;
-  bool powered;
-
-  ifRead(board->adcPackage.adc, &sample, sizeof(sample));
-
-  voltage = ((sample * refVoltage * (r1Value + r2Value)) / r2Value) >> 16;
-  powered = voltage >= VOLTAGE_THRESHOLD;
-
-  if (board->system.powered != powered)
-  {
-    board->system.powered = powered;
-
-    if (board->system.slave != NULL && !board->event.slave)
-    {
-      if (wqAdd(WQ_DEFAULT, slaveUpdateTask, board) == E_OK)
-        board->event.slave = true;
-    }
-  }
 }
 /*----------------------------------------------------------------------------*/
 static void onMicPressed(void *argument)
@@ -704,7 +691,8 @@ static void startupTask(void *argument)
   {
     const bool pll = (sw & SW_EXT_CLOCK) == 0;
 
-    board->codecPackage = boardSetupCodecPackage(WQ_DEFAULT, true, pll);
+    board->codecPackage = boardSetupCodecPackage(WQ_DEFAULT,
+        board->chronoPackage.audio, true, pll);
     codecSetErrorCallback(board->codecPackage.codec, onBusError, board);
     codecSetIdleCallback(board->codecPackage.codec, onBusIdle, board);
 
@@ -749,7 +737,7 @@ static void startupTask(void *argument)
     ifWrite(board->system.slave, &overlay, sizeof(overlay));
     ifSetCallback(board->system.slave, onSlaveUpdateEvent, board);
 
-    board->codecPackage = boardSetupCodecPackage(NULL, false, false);
+    board->codecPackage = boardSetupCodecPackage(NULL, NULL, false, false);
     slaveUpdateTask(board);
   }
 
@@ -765,20 +753,15 @@ static void startupTask(void *argument)
     interruptEnable(board->buttonPackage.buttons[3]);
   }
 
-  timerSetOverflow(board->controlPackage.timer,
-      timerGetFrequency(board->controlPackage.timer) / CONTROL_UPDATE_RATE);
-  timerSetCallback(board->controlPackage.timer, onControlUpdateEvent, board);
-  timerEnable(board->controlPackage.timer);
-
   /* CONTROL_UPDATE_RATE * 2 Hz ADC trigger rate, start ADC sampling */
   ifSetParam(board->adcPackage.adc, IF_ENABLE, NULL);
-  ifSetCallback(board->adcPackage.adc, onConversionCompleted, board);
+  ifSetCallback(board->adcPackage.adc, onControlUpdateEvent, board);
   timerSetOverflow(board->adcPackage.timer,
       timerGetFrequency(board->adcPackage.timer) / (CONTROL_UPDATE_RATE * 2));
   timerEnable(board->adcPackage.timer);
 
   /* Enable base timer factory timer */
-  timerEnable(board->chronoPackage.base);
+  timerEnable(board->chronoPackage.factory);
 
 #ifdef ENABLE_DBG
   /* 24-bit SysTick timer is used for debug purposes */

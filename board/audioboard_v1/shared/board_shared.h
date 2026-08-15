@@ -65,6 +65,7 @@ struct ButtonPackage
 
 struct ChronoPackage
 {
+  struct Timer *audio;
   struct Timer *base;
   struct Timer *load;
   struct TimerFactory *factory;
@@ -85,11 +86,11 @@ struct ControlPackage
   struct Pin csR;
   struct Pin csW;
   struct Interface *spi;
-  struct Timer *timer;
 };
 /*----------------------------------------------------------------------------*/
 BEGIN_DECLS
 
+uint32_t boardConvertVoltage(uint16_t);
 void boardResetClock(void);
 bool boardSetupClock(void);
 void boardSetupDefaultWQ(void);
@@ -98,7 +99,7 @@ void boardSaveState(uint32_t);
 
 struct Interface *boardMakeAdc(void);
 struct Timer *boardMakeAdcTimer(void);
-struct Timer *boardMakeCodecTimer(void);
+struct Timer *boardMakeBaseTimer(void);
 struct Timer *boardMakeLoadTimer(void);
 struct Entity *boardMakeCodec(struct WorkQueue *, struct Interface *,
     struct Timer *, uint16_t);
@@ -114,8 +115,9 @@ struct AdcPackage boardSetupAdcPackage(void);
 struct AmpPackage boardSetupAmpPackage(void);
 struct ButtonPackage boardSetupButtonPackage(struct TimerFactory *);
 struct ChronoPackage boardSetupChronoPackage(void);
-struct CodecPackage boardSetupCodecPackage(struct WorkQueue *, bool, bool);
-struct ControlPackage boardSetupControlPackage(struct TimerFactory *);
+struct CodecPackage boardSetupCodecPackage(struct WorkQueue *, struct Timer *,
+    bool, bool);
+struct ControlPackage boardSetupControlPackage(void);
 
 END_DECLS
 /*----------------------------------------------------------------------------*/
