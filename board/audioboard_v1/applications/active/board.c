@@ -33,7 +33,7 @@ void appBoardInit(struct Board *board)
   /* Enable watchdog prior to all other peripherals */
   board->system.watchdog = boardMakeWatchdog();
 #else
-  board->system.watchdog = NULL;
+  board->system.watchdog = nullptr;
 #endif
 
   /* Initialize Work Queue */
@@ -42,7 +42,7 @@ void appBoardInit(struct Board *board)
 #ifdef ENABLE_DBG
   board->debug.serial = boardMakeSerial();
 #else
-  board->debug.serial = NULL;
+  board->debug.serial = nullptr;
 #endif
 
   board->chronoPackage = boardSetupChronoPackage();
@@ -68,7 +68,7 @@ void appBoardInit(struct Board *board)
   board->event.suspend = false;
 
   board->system.retries = 0;
-  board->system.slave = NULL;
+  board->system.slave = nullptr;
   board->system.sw = 0;
   board->system.timeout = 0;
   board->system.autosuspend = false;

@@ -97,7 +97,7 @@ static void processCommand(struct Interface *serial, struct Codec *codec,
 
   if (*position != '\0')
   {
-    count = (size_t)strtol(position, NULL, 0);
+    count = (size_t)strtol(position, nullptr, 0);
   }
 
   if (address == UINT16_MAX)
@@ -140,7 +140,7 @@ int main(void)
       .select = BOARD_I2S_MUX_PIN
   };
   struct Codec * const codec = init(Codec, &codecConfig);
-  assert(codec != NULL);
+  assert(codec != nullptr);
 
   char command[32];
   size_t position = 0;

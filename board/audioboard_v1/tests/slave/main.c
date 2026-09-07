@@ -103,7 +103,7 @@ int main(void)
 
   /* Initialize Work Queues */
   WQ_DEFAULT = init(WorkQueue, &workQueueConfig);
-  assert(WQ_DEFAULT != NULL);
+  assert(WQ_DEFAULT != nullptr);
 
   board.slave = boardMakeI2CSlave();
   ifSetCallback(board.slave, onSlaveUpdateEvent, &board);

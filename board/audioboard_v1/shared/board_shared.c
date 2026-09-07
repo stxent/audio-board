@@ -97,7 +97,7 @@ void boardSetupDefaultWQ(void)
   };
 
   WQ_DEFAULT = init(WorkQueue, &wqConfig);
-  assert(WQ_DEFAULT != NULL);
+  assert(WQ_DEFAULT != nullptr);
 }
 /*----------------------------------------------------------------------------*/
 bool boardRecoverState(uint32_t *state)
@@ -135,7 +135,7 @@ struct Interface *boardMakeAdc(void)
   };
 
   struct Interface * const interface = init(Adc, &adcConfig);
-  assert(interface != NULL);
+  assert(interface != nullptr);
   return interface;
 }
 /*----------------------------------------------------------------------------*/
@@ -147,7 +147,7 @@ struct Timer *boardMakeAdcTimer(void)
   };
 
   struct Timer * const timer = init(GpTimer, &timerConfig);
-  assert(timer != NULL);
+  assert(timer != nullptr);
   return timer;
 }
 /*----------------------------------------------------------------------------*/
@@ -161,7 +161,7 @@ struct Timer *boardMakeBaseTimer(void)
   };
 
   struct Timer * const timer = init(GpTimer, &timerConfig);
-  assert(timer != NULL);
+  assert(timer != nullptr);
   return timer;
 }
 /*----------------------------------------------------------------------------*/
@@ -174,7 +174,7 @@ struct Timer *boardMakeLoadTimer(void)
   };
 
   struct Timer * const timer = init(GpTimer, &timerConfig);
-  assert(timer != NULL);
+  assert(timer != nullptr);
   return timer;
 }
 /*----------------------------------------------------------------------------*/
@@ -193,7 +193,7 @@ struct Entity *boardMakeCodec(struct WorkQueue *wq, struct Interface *i2c,
   };
 
   struct TLV320AIC3x * const codec = init(TLV320AIC3x, &codecConfig);
-  assert(codec != NULL);
+  assert(codec != nullptr);
   codecSetUpdateWorkQueue(codec, wq);
   codecReset(codec);
 
@@ -211,7 +211,7 @@ struct Interface *boardMakeI2CMaster(void)
   };
 
   struct Interface * const interface = init(I2C, &i2cMasterConfig);
-  assert(interface != NULL);
+  assert(interface != nullptr);
   return interface;
 }
 /*----------------------------------------------------------------------------*/
@@ -226,7 +226,7 @@ struct Interface *boardMakeI2CSlave(void)
   };
 
   struct Interface * const interface = init(I2CSlave, &i2cSlaveConfig);
-  assert(interface != NULL);
+  assert(interface != nullptr);
 
   [[maybe_unused]] const enum Result res = ifSetParam(interface, IF_ADDRESS,
       &(uint32_t){SLAVE_ADDRESS});
@@ -237,8 +237,8 @@ struct Interface *boardMakeI2CSlave(void)
 /*----------------------------------------------------------------------------*/
 struct Interface *boardMakeMemory(void)
 {
-  struct Interface * const interface = init(Flash, NULL);
-  assert(interface != NULL);
+  struct Interface * const interface = init(Flash, nullptr);
+  assert(interface != nullptr);
   return interface;
 }
 /*----------------------------------------------------------------------------*/
@@ -255,7 +255,7 @@ struct Interface *boardMakeSerial(void)
   };
 
   struct Interface * const interface = init(Serial, &serialConfig);
-  assert(interface != NULL);
+  assert(interface != nullptr);
   return interface;
 }
 /*----------------------------------------------------------------------------*/
@@ -272,7 +272,7 @@ struct Interface *boardMakeSpi(void)
   };
 
   struct Interface * const interface = init(Spi, &spiConfig);
-  assert(interface != NULL);
+  assert(interface != nullptr);
   return interface;
 }
 /*----------------------------------------------------------------------------*/
@@ -286,7 +286,7 @@ struct Interrupt *boardMakeWakeupInt(void)
   };
 
   struct Interrupt * const interrupt = init(WakeupInt, &wakeupIntConfig);
-  assert(interrupt != NULL);
+  assert(interrupt != nullptr);
   return interrupt;
 }
 /*----------------------------------------------------------------------------*/
@@ -315,7 +315,7 @@ struct Watchdog *boardMakeWatchdog(void)
   while (!clockReady(WdtClock));
 
   struct Watchdog * const watchdog = init(Wdt, &wdtConfig);
-  assert(watchdog != NULL);
+  assert(watchdog != nullptr);
   return watchdog;
 }
 /*----------------------------------------------------------------------------*/
@@ -324,10 +324,10 @@ struct AdcPackage boardSetupAdcPackage(void)
   struct AdcPackage package;
 
   package.timer = boardMakeAdcTimer();
-  assert(package.timer != NULL);
+  assert(package.timer != nullptr);
 
   package.adc = boardMakeAdc();
-  assert(package.adc != NULL);
+  assert(package.adc != nullptr);
 
   return package;
 }
@@ -393,10 +393,10 @@ struct ButtonPackage boardSetupButtonPackage(struct TimerFactory *factory)
   for (size_t i = 0; i < ARRAY_SIZE(buttonIntConfigs); ++i)
   {
     package.events[i] = init(PinInt, &buttonIntConfigs[i]);
-    assert(package.events[i] != NULL);
+    assert(package.events[i] != nullptr);
 
     package.timers[i] = timerFactoryCreate(factory);
-    assert(package.timers[i] != NULL);
+    assert(package.timers[i] != nullptr);
 
     const struct ButtonConfig buttonConfig = {
         .interrupt = package.events[i],
@@ -406,7 +406,7 @@ struct ButtonPackage boardSetupButtonPackage(struct TimerFactory *factory)
         .level = false /* Active low */
     };
     package.buttons[i] = init(Button, &buttonConfig);
-    assert(package.buttons[i] != NULL);
+    assert(package.buttons[i] != nullptr);
   }
 
   return package;
@@ -421,10 +421,10 @@ struct ChronoPackage boardSetupChronoPackage(void)
 
   package.factory = init(TicklessFactory,
       &(struct TimerFactoryConfig){package.base});
-  assert(package.factory != NULL);
+  assert(package.factory != nullptr);
 
   package.audio = timerFactoryCreate(package.factory);
-  assert(package.audio != NULL);
+  assert(package.audio != nullptr);
 
   return package;
 }
@@ -446,9 +446,9 @@ struct CodecPackage boardSetupCodecPackage(struct WorkQueue *wq,
   }
   else
   {
-    package.i2c = NULL;
-    package.timer = NULL;
-    package.codec = NULL;
+    package.i2c = nullptr;
+    package.timer = nullptr;
+    package.codec = nullptr;
 
     package.reset = pinInit(BOARD_I2S_RST_PIN);
     pinOutput(package.reset, true);

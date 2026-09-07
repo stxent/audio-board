@@ -245,7 +245,7 @@ static void onBusError(void *argument)
   ifWrite(board->debug.serial, text, count);
 #endif
 
-  ifSetParam(board->codecPackage.i2c, IF_I2C_BUS_RECOVERY, NULL);
+  ifSetParam(board->codecPackage.i2c, IF_I2C_BUS_RECOVERY, nullptr);
 
   if (board->system.retries < BUS_MAX_RETRIES)
   {
@@ -282,20 +282,20 @@ static void onControlUpdateEvent(void *argument)
   {
     board->system.powered = powered;
 
-    if (board->system.slave != NULL && !board->event.slave)
+    if (board->system.slave != nullptr && !board->event.slave)
     {
       if (wqAdd(WQ_DEFAULT, slaveUpdateTask, board) == E_OK)
         board->event.slave = true;
     }
   }
 
-  if (board->codecPackage.codec != NULL)
+  if (board->codecPackage.codec != nullptr)
   {
     /* Read and verify codec configuration */
     codecCheck(board->codecPackage.codec);
   }
 
-  if (board->system.slave == NULL)
+  if (board->system.slave == nullptr)
   {
     if (++board->indication.blink == CONTROL_UPDATE_RATE)
       board->indication.blink = 0;
@@ -330,7 +330,7 @@ static void onControlUpdateEvent(void *argument)
       --board->system.timeout;
   }
 
-  if (board->system.watchdog != NULL)
+  if (board->system.watchdog != nullptr)
     watchdogReload(board->system.watchdog);
 }
 /*----------------------------------------------------------------------------*/
@@ -499,7 +499,7 @@ static void ledUpdateTask(void *argument)
 
   board->event.show = false;
 
-  if (board->system.slave == NULL)
+  if (board->system.slave == nullptr)
   {
     const bool enabled = board->indication.blink < CONTROL_UPDATE_RATE / 2;
 
@@ -737,11 +737,12 @@ static void startupTask(void *argument)
     ifWrite(board->system.slave, &overlay, sizeof(overlay));
     ifSetCallback(board->system.slave, onSlaveUpdateEvent, board);
 
-    board->codecPackage = boardSetupCodecPackage(NULL, NULL, false, false);
+    board->codecPackage = boardSetupCodecPackage(nullptr, nullptr,
+        false, false);
     slaveUpdateTask(board);
   }
 
-  if (board->system.slave == NULL)
+  if (board->system.slave == nullptr)
   {
     interruptSetCallback(board->buttonPackage.buttons[0], onMicPressed, board);
     interruptEnable(board->buttonPackage.buttons[0]);
@@ -754,7 +755,7 @@ static void startupTask(void *argument)
   }
 
   /* CONTROL_UPDATE_RATE * 2 Hz ADC trigger rate, start ADC sampling */
-  ifSetParam(board->adcPackage.adc, IF_ENABLE, NULL);
+  ifSetParam(board->adcPackage.adc, IF_ENABLE, nullptr);
   ifSetCallback(board->adcPackage.adc, onControlUpdateEvent, board);
   timerSetOverflow(board->adcPackage.timer,
       timerGetFrequency(board->adcPackage.timer) / (CONTROL_UPDATE_RATE * 2));
@@ -781,7 +782,7 @@ static void switchReadTask(void *argument)
 
   if (state != board->system.sw)
   {
-    if (board->system.slave == NULL)
+    if (board->system.slave == nullptr)
     {
       const bool boost = (state & SW_OUTPUT_GAIN_BOOST) != 0;
 
@@ -806,7 +807,7 @@ static void switchReadTask(void *argument)
     }
   }
 
-  if (board->system.slave == NULL && !board->event.show)
+  if (board->system.slave == nullptr && !board->event.show)
   {
     if (wqAdd(WQ_DEFAULT, ledUpdateTask, board) == E_OK)
       board->event.show = true;

@@ -26,7 +26,7 @@ int main(void)
   struct ControlPackage controlPackage = boardSetupControlPackage();
 
   /* Reset codec pins */
-  boardSetupCodecPackage(NULL, NULL, false, false);
+  boardSetupCodecPackage(nullptr, nullptr, false, false);
 
   /* Reset LEDs */
   showStatus(controlPackage.spi, controlPackage.csW, 0);

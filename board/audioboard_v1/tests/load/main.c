@@ -54,7 +54,7 @@ int main(void)
   timerSetCallback(flushTimer, onFlushTimerOverflow, serial);
   timerSetOverflow(flushTimer, timerGetFrequency(flushTimer) * SAMPLE_COUNT);
 
-  timerSetCallback(eventTimer, onLoadTimerOverflow, NULL);
+  timerSetCallback(eventTimer, onLoadTimerOverflow, nullptr);
   timerSetOverflow(eventTimer, timerGetFrequency(eventTimer));
 
   timerEnable(eventTimer);
