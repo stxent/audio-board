@@ -10,6 +10,8 @@ option(USE_WDT "Enable watchdog timer." OFF)
 
 # Default compiler flags
 set(FLAGS_PROJECT "-fdata-sections -ffunction-sections -pedantic -Wall -Wextra -Wshadow")
+# Project-specific flags
+set(FLAGS_PROJECT "${FLAGS_PROJECT} -ffixed-r12")
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_EXTENSIONS OFF)
 

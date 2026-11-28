@@ -4,16 +4,16 @@
 ![CMake](https://img.shields.io/badge/CMake-3.21+-blue)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-The Audio Board project provides embedded software for low‑level control of the
-TLV320AIC310x codec and TPA6017A2 power amplifier on ARM Cortex‑M platforms.
-It supports both quick audio I/O with minimal setup and advanced low‑level
+The Audio Board project provides embedded software for low-level control of the
+TLV320AIC310x codec and TPA6017A2 power amplifier on ARM Cortex-M platforms.
+It supports both quick audio I/O with minimal setup and advanced low-level
 access to the audio subsystem.
 
 The project is written in C (C23 standard) and uses CMake for the build system.
 
 ## Core capabilities
 
-* **Codec configuration:** register‑level access to the TLV320AIC310x
+* **Codec configuration:** register-level access to the TLV320AIC310x
   via I²C for setting sample rates, routing audio paths, adjusting volume,
   and managing power states.
 * **Amplifier control:** initialization and runtime management of the TPA6017A2
@@ -25,23 +25,23 @@ The project is written in C (C23 standard) and uses CMake for the build system.
   mode selection is handled via onboard switches, with audio data exchanged
   over I²S.
 * **Passive (advanced) mode:** switches the firmware to a passive state,
-  granting full low‑level access: direct I²C control of the codec and separate
+  granting full low-level access: direct I²C control of the codec and separate
   I²C access to the amplifier.
 
 ## Configuration and control features
 
 * **Flexible configuration:** supports setup via onboard switches as well as
-  through an I²C‑based configuration device; all settings are persisted in
-  non‑volatile memory.
+  through an I²C-based configuration device; all settings are persisted in
+  non-volatile memory.
 * **Input and output selection:** users can choose between external and internal
   audio sources, as well as between external and internal speakers,
   using dedicated pushbuttons.
-* **Gain and volume control:** real‑time adjustment of volume and amplification
+* **Gain and volume control:** real-time adjustment of volume and amplification
   levels via onboard buttons.
-* **Automatic gain management:** switch‑selectable automatic gain control mode.
+* **Automatic gain management:** switch-selectable automatic gain control mode.
 * **Output gain tuning:** manual adjustment of output amplification
   via switches.
-* **Reference clock generation:** built‑in support for generating the reference
+* **Reference clock generation:** built-in support for generating the reference
   clock required by the audio codec.
 * **Power saving:** the I²C configuration device implements a standby mode
   to reduce overall system power consumption.
